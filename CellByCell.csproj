@@ -36,6 +36,8 @@
   <ItemGroup>
     <Compile Include="Dialog_NextTilePreview.cs" />
     <Compile Include="HarmonyPatches\CaravanFormingUtility_AllReachableColonyItems_Patch.cs" />
+    <Compile Include="HarmonyPatches\JobDriver_Goto_MakeNewToils_Patch.cs" />
+    <Compile Include="HarmonyPatches\Thing_Position_Set_Patch.cs" />
     <Compile Include="HarmonyPatches\ExitMapGrid_Color_Patch.cs" />
     <Compile Include="HarmonyPatches\ExitMapGrid_IsExitCell_Patch.cs" />
     <Compile Include="HarmonyPatches\ExitMapGrid_MapUsesExitGrid_Patch.cs" />
