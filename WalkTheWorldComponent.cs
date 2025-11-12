@@ -33,19 +33,26 @@ namespace WalkTheWorld
             var oldSize = pawn.Map.Size;
             Caravan caravan = LeaveMap(targetMap);
             EnterMap(targetMap, caravan, WalkTheWorld_WorldTileUtility.GetEntryPredicate(targetMap, oldPos, oldSize, out camPos));
-            
+
         }
 
-       public void EnterMap(Map targetMap, Caravan caravan, Predicate<IntVec3> predicate = null)
+        public void EnterMap(Map targetMap, Caravan caravan, Predicate<IntVec3> predicate = null)
         {
-            Pawn pawn = caravan.pawns[0];
+            List<Pawn> caravanPawnList = new List<Pawn>(caravan.PawnsListForReading);
+            Pawn firstpawn = caravanPawnList[0];
+
             CaravanEnterMapUtility.Enter(caravan, targetMap, CaravanEnterMode.Edge,
                 extraCellValidator: predicate,
                 draftColonists: true);
             Current.Game.CurrentMap = targetMap;
-            Find.Selector.Select(pawn);
-            ResetCamera(GetNewCameraPosition(pawn, targetMap));
-            lastEnterPos = pawn.Position;
+
+            foreach (Pawn pawn in caravanPawnList)
+            {
+                Find.Selector.Select(pawn);
+            }
+
+            ResetCamera(GetNewCameraPosition(firstpawn, targetMap));
+            lastEnterPos = firstpawn.Position;
         }
 
         IntVec3 GetNewCameraPosition(Pawn pawn, Map newMap)
@@ -107,28 +114,6 @@ namespace WalkTheWorld
         }
         public override void GameComponentTick()
         {
-            base.GameComponentTick();
-            if (Find.TickManager.TicksGame - lastEnterTick < TicksCooldown || !WorldRendererUtility.DrawingMap || Find.Selector.SelectedPawns.Count <= 0)
-                return;
-            lastEnterTick = Find.TickManager.TicksGame;
-            Pawn pawn = GetLeavingPawn();
-            if (pawn == null)
-                return;
-            PlanetTile targetTile = WalkTheWorld_WorldTileUtility.GetTileInDirection(Find.CurrentMap.Tile, WalkTheWorld_WorldTileUtility.ToDirection8Way(WalkTheWorld_WorldTileUtility.GetDirectionFromCenter(Find.CurrentMap, pawn.Position)));
-            lastEnterPos = pawn.Position;
-            if (!WalkTheWorld_WorldTileUtility.isTileWalkable(targetTile) || targetTile == -1)
-                return;
-            if (WalkTheWorldMod.Settings.showConfirmationPreviewMenu)
-            {
-                ShowConfirmationWindow(targetTile, pawn);
-
-            }
-            else
-            {
-                var mapGenerator = new MapGenerator(targetTile);
-                mapGenerator.StartGeneration();
-                FinalizeTravel(pawn, mapGenerator.generatedMap);
-            }
         }
 
         Pawn GetLeavingPawn()
@@ -141,7 +126,7 @@ namespace WalkTheWorld
             return null;
         }
 
-        void ShowConfirmationWindow(PlanetTile targetTile, Pawn pawn)
+        public void ShowConfirmationWindow(PlanetTile targetTile, Pawn pawn)
         {
             FocusCameraOnTile(targetTile);
             var dialog = new Dialog_MessageBoxAdjusted($"{"LetterLabelAreaRevealed".Translate()}:\n\n{WalkTheWorld_WorldTileUtility.GetTileName(targetTile)}\n\n{"WantToContinue".Translate()}",
