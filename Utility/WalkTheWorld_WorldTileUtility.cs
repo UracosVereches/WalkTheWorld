@@ -3,11 +3,47 @@ using RimWorld;
 using System;
 using Verse;
 using UnityEngine;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace WalkTheWorld
 {
     public static class WalkTheWorld_WorldTileUtility
     {
+        private class BoolWrapper
+        {
+            public bool Value = false;
+            public BoolWrapper(bool value) => Value = value;
+        }
+
+        private static ConditionalWeakTable<Pawn, BoolWrapper> table_wasOnEdge = new ConditionalWeakTable<Pawn, BoolWrapper>();
+
+        public static void SetPawnWasOnEdge(this Pawn pawn, bool isOnEdge)
+        {
+            if (table_wasOnEdge.TryGetValue(pawn, out BoolWrapper boolwrap))
+            {
+                boolwrap.Value = isOnEdge;
+                return;
+            }
+
+            table_wasOnEdge.Add(pawn, new BoolWrapper(isOnEdge));
+        }
+
+        public static bool WasOnEdge(this Pawn pawn)
+        {
+            if (pawn == null)
+                return false;
+
+            bool found = table_wasOnEdge.TryGetValue(pawn, out var wasOnEdge);
+
+            if (found)
+            {
+                return wasOnEdge.Value;
+            }
+
+            return false;
+        }
+
         public static bool isTileWalkable(PlanetTile tile)
         {
             if (tile.Tile.PrimaryBiome == BiomeDefOf.Ocean ||
